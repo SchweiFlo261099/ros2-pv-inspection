@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- RViz template. The launcher substitutes the world pose and mesh for each house. -->
+<robot name="house_01_rviz">
+  <!-- Position aus worlds/house_01.sdf und Ausrichtung aus models/house_01/model.sdf. -->
+  <link name="map">
+    <visual name="house_visual">
+      <origin xyz="10 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <mesh filename="package://pv_simulation/models/house_01/meshes/house_01.glb" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision name="house_collision">
+      <origin xyz="10 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <mesh filename="package://pv_simulation/models/house_01/meshes/house_01.glb" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

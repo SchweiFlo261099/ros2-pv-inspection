@@ -1,0 +1,20 @@
+# ROS / colcon and recorded simulation data
+build/
+install/
+log/
+*.bag
+*.db3
+*.mcap
+*.ulg
+pv_berichte/
+# Python and local development
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+.env
+.idea/
+.vscode/
+.DS_Store
+*~
