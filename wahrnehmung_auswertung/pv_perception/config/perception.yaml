@@ -1,0 +1,100 @@
+# Parameter der Wahrnehmung (pv_perception)
+#
+# Begründete Startwerte für house_01 und die Drohne x500_pv
+# (RGB 640x480 @ 10 Hz, Wärmebild 320x240 @ 5 Hz, beide 60° horizontal,
+#  LiDAR 10 Hz, Fluggeschwindigkeit 1 m/s, Flughöhe 4 m über den Modulen).
+# Änderungen ohne Neubau: Datei anpassen und den Knoten neu starten, oder
+#   ros2 launch pv_perception perception.launch.py params_file:=/pfad/datei.yaml
+
+pv_perception:
+  ros__parameters:
+
+    # ------------------------------------------------------------------
+    # Zeit und Synchronisation (Vertragsparameter, SCHNITTSTELLEN.md)
+    # ------------------------------------------------------------------
+    # Odometrie älter als das: Pose gilt als verloren (Diagnose ERROR).
+    max_pose_age_s: 1.0
+    # Sensordaten älter als das: Sensor gilt als ausgefallen. Bei 5–10 Hz
+    # entspricht 1 s fünf bis zehn fehlenden Bildern.
+    max_sensor_age_s: 1.0
+    # Größter erlaubter Abstand zwischen Bildzeit und verwendeter Pose.
+    # 1 m/s * 0,05 s = 5 cm, deutlich unter der Modulgröße und dem
+    # Zusammenführungsradius (tracker.gate_m).
+    max_sync_error_s: 0.05
+    # Mission darf so kurz vor dem Knotenstart begonnen haben, ohne dass
+    # "state lost" gemeldet wird (Startreihenfolge der Fenster).
+    startup_grace_s: 2.0
+
+    # ------------------------------------------------------------------
+    # Modulerkennung im RGB-Bild (Schritt 8)
+    # ------------------------------------------------------------------
+    # Farbbereich in HSV (OpenCV: H 0–179, S/V 0–255). Gemessen an der
+    # Modultextur von house_01: Median H 110, S 184, V 88.
+    detector.h_min: 90
+    detector.h_max: 140
+    detector.s_min: 60
+    detector.s_max: 255
+    detector.v_min: 20
+    detector.v_max: 220
+    # Maske säubern: entfernt Pixelrauschen, schließt Zellfugen.
+    detector.open_kernel_px: 3
+    detector.close_kernel_px: 3
+    # Ein Modul aus 4 m Abstand ist ca. 141 x 252 px groß (11,6 % des Bildes).
+    # 150 px lässt Module bis ca. 30 m Abstand zu; 25 % lässt bis ca. 2,7 m zu.
+    detector.min_area_px: 150.0
+    detector.max_area_fraction: 0.25
+    # Seitenverhältnis 1,82 / 1,02 = 1,78, mit Spielraum für Schrägsicht.
+    detector.min_aspect: 1.2
+    detector.max_aspect: 2.5
+    detector.min_rectangularity: 0.80
+    # Module am Bildrand sind abgeschnitten und liefern falsche Ecken.
+    detector.border_margin_px: 2
+
+    # ------------------------------------------------------------------
+    # 3D-Lage mit LiDAR (Schritt C)
+    # ------------------------------------------------------------------
+    localizer.plane_distance_m: 0.05     # RANSAC-Toleranz für Punkte auf der Modulebene
+    localizer.min_plane_points: 8        # weniger Punkte: keine verlässliche Ebene
+    localizer.min_inlier_ratio: 0.6
+    localizer.max_tilt_deg: 70.0         # steiler = Wand, kein Dach
+    # Modulgröße in house_01 (aus dem Hausmodell gemessen): 1,02 x 1,82 m
+    localizer.expected_width_m: 1.02
+    localizer.expected_height_m: 1.82
+    localizer.size_tolerance: 0.25
+    localizer.max_corner_angle_dev_deg: 15.0
+    localizer.pixel_sigma_px: 1.5        # Genauigkeit der erkannten Ecken
+    localizer.min_position_sigma_m: 0.02
+    localizer.voxel_size_m: 0.10         # LiDAR-Karte: ein Punkt pro 10-cm-Würfel
+    localizer.max_range_m: 40.0
+    localizer.front_surface_depth_m: 2.0
+    localizer.interval_s: 0.2            # höchstens 5 Lokalisierungen pro Sekunde
+
+    # ------------------------------------------------------------------
+    # Zusammenführen zu stabilen Modulen (Schritt D)
+    # ------------------------------------------------------------------
+    # Vertragsparameter: nur ausreichend sichere und genaue Module in die Karte
+    min_module_confidence: 0.5
+    max_module_position_stddev_m: 0.15
+    # Nachbarmodule liegen 1,30 m bzw. 2,40 m auseinander; 0,45 m trennt sie sicher.
+    tracker.gate_m: 0.45
+    tracker.max_normal_angle_deg: 20.0
+    tracker.min_observations: 3
+    tracker.min_position_sigma_m: 0.02
+    tracker.tentative_timeout_s: 5.0     # Fehlerkennungen werden nach 5 s vergessen
+
+    # ------------------------------------------------------------------
+    # Thermalauswertung (Schritt E)
+    # ------------------------------------------------------------------
+    # Ein Modul aus 4 m Abstand hat im Wärmebild ca. 5700 Innenpixel.
+    # 30 Pixel ist die Untergrenze für einen stabilen Mittelwert.
+    min_valid_thermal_pixels: 30
+    # Hotspot, wenn das Maximum so weit über dem Mittelwert des Moduls liegt.
+    # Gemeinsame Auswerteregel des Teams; in house_01 liegen die Hotspots
+    # (70 °C) rund 45 K über den Modulen (25 °C).
+    hotspot_delta_k: 10.0
+    # Steilere Blickwinkel verfälschen die Temperatur (Reflexion).
+    thermal_max_view_angle_deg: 60.0
+    # Äußere 10 % jeder Seite ignorieren (Rahmen, Kantenpixel, Lageunsicherheit).
+    thermal_inner_margin: 0.10
+    # Höchstens 5 % der Innenfläche dürfen von einem anderen Modul verdeckt sein.
+    thermal_max_occluded_fraction: 0.05
