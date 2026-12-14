@@ -10,7 +10,7 @@
 //   3. accepted: mean and maximum temperature of the module's inner area,
 //      both from THIS image, and the hotspot rule (max - mean >= hotspot_delta_k).
 //
-// The results follow the rules of SCHNITTSTELLEN.md (ModuleMeasurement):
+// The results follow the rules of docs/ARCHITEKTUR.md (ModuleMeasurement):
 //   - one entry per frozen module, also for modules without a measurement,
 //   - without an accepted measurement: UNOBSERVED / REJECTED, temperatures NaN, 0 pixels,
 //   - a valid measurement stays when a later image is rejected,

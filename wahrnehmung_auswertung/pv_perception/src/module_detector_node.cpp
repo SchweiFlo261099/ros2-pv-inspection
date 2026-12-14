@@ -89,7 +89,7 @@ public:
       [this](const sensor_msgs::msg::PointCloud2::SharedPtr msg) { onLidar(msg); });
 
     // Mission context from Navigation.
-    // QoS from SCHNITTSTELLEN.md: RELIABLE + TRANSIENT_LOCAL + KEEP_LAST(1),
+    // QoS from docs/ARCHITEKTUR.md: RELIABLE + TRANSIENT_LOCAL + KEEP_LAST(1),
     // so we also receive the last context if Navigation published it before we started.
     auto latched_qos = rclcpp::QoS(rclcpp::KeepLast(1)).reliable().transient_local();
     context_sub_ = this->create_subscription<MissionContext>(
@@ -134,7 +134,7 @@ public:
     // step F: all tunable values are ROS parameters (values in config/perception.yaml)
     declareParameters();
 
-    // step E: thermal evaluation. Parameters = shared evaluation rule (SCHNITTSTELLEN.md)
+    // step E: thermal evaluation. Parameters = shared evaluation rule (docs/ARCHITEKTUR.md)
     pv_perception::ThermalParams thermal_params;
     thermal_params.min_valid_pixels = static_cast<int>(
       this->declare_parameter<int64_t>("min_valid_thermal_pixels", thermal_params.min_valid_pixels));
@@ -930,7 +930,7 @@ private:
   // the justified values for the team live in config/perception.yaml.
   void declareParameters()
   {
-    // Contract parameters (SCHNITTSTELLEN.md)
+    // Contract parameters (docs/ARCHITEKTUR.md)
     max_pose_age_s_ = dblParam("max_pose_age_s", max_pose_age_s_);
     max_sensor_age_s_ = dblParam("max_sensor_age_s", max_sensor_age_s_);
     max_sync_error_s_ = dblParam("max_sync_error_s", max_sync_error_s_);

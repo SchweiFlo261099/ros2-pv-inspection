@@ -10,7 +10,7 @@ pv_perception:
   ros__parameters:
 
     # ------------------------------------------------------------------
-    # Zeit und Synchronisation (Vertragsparameter, SCHNITTSTELLEN.md)
+    # Zeit und Synchronisation (Vertragsparameter, docs/ARCHITEKTUR.md)
     # ------------------------------------------------------------------
     # Odometrie älter als das: Pose gilt als verloren (Diagnose ERROR).
     max_pose_age_s: 1.0
