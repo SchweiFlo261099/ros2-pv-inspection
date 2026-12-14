@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!-- ROS dependencies used by colcon and rosdep for pv_navigation. -->
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>pv_navigation</name>
+  <version>0.0.0</version>
+  <description>GNSS survey planning, PX4 telemetry and simulated PV inspection missions.</description>
+  <maintainer email="SchweiFlo261099@users.noreply.github.com">ROS 2 PV Inspection</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>px4_msgs</depend>
+  <depend>pv_interfaces</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>diagnostic_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>visualization_msgs</depend>
+
+  <exec_depend>rosgraph_msgs</exec_depend>
+  <exec_depend>fields2cover</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
