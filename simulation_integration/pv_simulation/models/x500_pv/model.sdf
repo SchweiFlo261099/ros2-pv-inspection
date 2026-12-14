@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sensor poses must match the TF publishers in simulation_integration.launch.py. -->
+<sdf version="1.9">
+  <model name="x500_pv">
+    <include merge="true">
+      <uri>model://x500</uri>
+    </include>
+
+    <!-- 1. RGB-Kamera (nach unten geneigt, 10 Hz, rgb8) -->
+    <link name="rgb_camera_link">
+      <pose relative_to="base_link">0.05 0.0 -0.05 0.0 1.5707963 0.0</pose>
+      <inertial>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>1e-5</ixx><iyy>1e-5</iyy><izz>1e-5</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rgb_visual">
+        <geometry><box><size>0.02 0.03 0.02</size></box></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+      <sensor name="rgb_camera" type="camera">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <visualize>false</visualize>
+        <topic>/pv/camera/rgb/image_raw</topic>
+        <gz_frame_id>rgb_camera_optical_frame</gz_frame_id>
+        <camera>
+          <camera_info_topic>/pv/camera/rgb/camera_info</camera_info_topic>
+          <horizontal_fov>1.0472</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>100.0</far>
+          </clip>
+        </camera>
+      </sensor>
+    </link>
+    <joint name="rgb_camera_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>rgb_camera_link</child>
+    </joint>
+
+    <!-- 2. Thermal-Kamera (nach unten geneigt, 5 Hz, 16-bit Kelvin mit 0.01 K Aufloesung) -->
+    <link name="thermal_camera_link">
+      <pose relative_to="base_link">0.05 0.04 -0.05 0.0 1.5707963 0.0</pose>
+      <inertial>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>1e-5</ixx><iyy>1e-5</iyy><izz>1e-5</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="thermal_visual">
+        <geometry><box><size>0.02 0.03 0.02</size></box></geometry>
+        <material><ambient>0.3 0.1 0.1 1</ambient><diffuse>0.3 0.1 0.1 1</diffuse></material>
+      </visual>
+      <sensor name="thermal_camera" type="thermal">
+        <always_on>true</always_on>
+        <update_rate>5</update_rate>
+        <visualize>false</visualize>
+        <topic>/pv/camera/thermal/image_raw</topic>
+        <gz_frame_id>thermal_camera_optical_frame</gz_frame_id>
+        <camera>
+          <camera_info_topic>/pv/camera/thermal/camera_info</camera_info_topic>
+          <horizontal_fov>1.0472</horizontal_fov>
+          <image>
+            <width>320</width>
+            <height>240</height>
+            <format>L16</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>100.0</far>
+          </clip>
+        </camera>
+        <plugin filename="gz-sim-thermal-sensor-system" name="gz::sim::systems::ThermalSensor">
+          <min_temp>233.15</min_temp>
+          <max_temp>473.15</max_temp>
+          <resolution>0.01</resolution>
+        </plugin>
+      </sensor>
+    </link>
+    <joint name="thermal_camera_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>thermal_camera_link</child>
+    </joint>
+
+    <!-- 3. 3D-GPU-LiDAR unter der Drohne, 10 Hz, /pv/lidar/points -->
+    <link name="lidar_link">
+      <pose relative_to="base_link">0.0 0.0 -0.10 3.141592653589793 0.0 3.141592653589793</pose>
+      <inertial>
+        <mass>0.02</mass>
+        <inertia>
+          <ixx>1e-5</ixx><iyy>1e-5</iyy><izz>1e-5</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="lidar_visual">
+        <geometry><cylinder><radius>0.03</radius><length>0.04</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.3 1</ambient><diffuse>0.1 0.1 0.3 1</diffuse></material>
+      </visual>
+      <sensor name="gpu_lidar" type="gpu_lidar">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <visualize>false</visualize>
+        <topic>/pv/lidar</topic>
+        <gz_frame_id>lidar_link</gz_frame_id>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.1415926</min_angle>
+              <max_angle>3.1415926</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>16</samples>
+              <resolution>1</resolution>
+              <min_angle>-0.261799</min_angle>
+              <max_angle>0.261799</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.2</min>
+            <max>30.0</max>
+            <resolution>0.01</resolution>
+          </range>
+        </lidar>
+      </sensor>
+    </link>
+    <joint name="lidar_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>lidar_link</child>
+    </joint>
+
+    <!-- 4. Abwärts-LiDAR: Punktwolke für Module, Mittelstrahl für den Dachabstand. -->
+    <link name="lidar_down_link">
+      <pose relative_to="base_link">-0.06 0.0 -0.08 0.0 1.5707963267948966 0.0</pose>
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-7</ixx>
+          <iyy>1e-7</iyy>
+          <izz>1e-7</izz>
+        </inertia>
+      </inertial>
+      <sensor name="lidar_down" type="gpu_lidar">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <visualize>false</visualize>
+        <topic>/pv/lidar/down</topic>
+        <gz_frame_id>lidar_down_link</gz_frame_id>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>65</samples>
+              <resolution>1</resolution>
+              <min_angle>-0.7853981633974483</min_angle>
+              <max_angle>0.7853981633974483</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>49</samples>
+              <resolution>1</resolution>
+              <min_angle>-0.7853981633974483</min_angle>
+              <max_angle>0.7853981633974483</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.1</min>
+            <max>20.0</max>
+            <resolution>0.01</resolution>
+          </range>
+        </lidar>
+      </sensor>
+    </link>
+    <joint name="lidar_down_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>lidar_down_link</child>
+    </joint>
+
+    <!-- LiDAR für den Korridor über der Drohne beim Steigen. -->
+    <link name="lidar_up_link">
+      <pose relative_to="base_link">0.0 0.0 0.50 0.0 -1.5707963267948966 0.0</pose>
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-7</ixx>
+          <iyy>1e-7</iyy>
+          <izz>1e-7</izz>
+        </inertia>
+      </inertial>
+      <sensor name="lidar_up" type="gpu_lidar">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <visualize>false</visualize>
+        <topic>/pv/lidar/up</topic>
+        <gz_frame_id>lidar_up_link</gz_frame_id>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>33</samples>
+              <resolution>1</resolution>
+              <min_angle>-1.0471975511965976</min_angle>
+              <max_angle>1.0471975511965976</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>25</samples>
+              <resolution>1</resolution>
+              <min_angle>-1.0471975511965976</min_angle>
+              <max_angle>1.0471975511965976</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.15</min>
+            <max>20.0</max>
+            <resolution>0.01</resolution>
+          </range>
+        </lidar>
+      </sensor>
+    </link>
+    <joint name="lidar_up_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>lidar_up_link</child>
+    </joint>
+  </model>
+</sdf>

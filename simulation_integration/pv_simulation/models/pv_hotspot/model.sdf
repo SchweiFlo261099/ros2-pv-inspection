@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- Thermal emitter positioned by the hotspot generator. -->
+<sdf version="1.9">
+  <model name="pv_hotspot">
+    <static>true</static>
+    <link name="hotspot_link">
+      <visual name="hotspot_visual">
+        <geometry>
+          <box>
+            <size>0.25 0.25 0.02</size>
+          </box>
+        </geometry>
+        <material>
+          <!-- Zum visuellen Pruefen kurz auf 1 0 0 1 (Rot) stellen, danach wieder dunkelblau -->
+          <ambient>0.05 0.08 0.18 1</ambient>
+          <diffuse>0.08 0.12 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+          <temperature>343.15</temperature>
+        </plugin>
+      </visual>
+    </link>
+  </model>
+</sdf>

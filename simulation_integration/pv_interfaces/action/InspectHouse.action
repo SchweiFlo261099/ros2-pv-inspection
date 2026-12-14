@@ -1,0 +1,25 @@
+# The goal must agree with the confirmed preview. Angles are geographic degrees, distances are metres.
+# Goal
+string house_id
+float64 target_latitude_deg
+float64 target_longitude_deg
+float32 search_size_east_m
+float32 search_size_north_m
+float32 survey_height_above_home_m
+float32 inspection_standoff_m
+bool thermal_enabled
+---
+# Result
+unique_identifier_msgs/UUID mission_id
+bool success
+string message
+ModuleMap module_map
+ThermalReport thermal_report
+---
+# Feedback
+unique_identifier_msgs/UUID mission_id
+uint8 phase
+float32 progress
+uint32 confirmed_modules
+uint32 measured_modules
+string message

@@ -1,0 +1,6 @@
+# Request a stable map for one mission. Check success before consuming the returned snapshot.
+unique_identifier_msgs/UUID mission_id
+---
+bool success
+string reason
+ModuleMap map
